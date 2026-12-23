@@ -40,6 +40,15 @@ jobs:
       - name: Download Stockfish
         run: |
           mkdir -p app/src/main/assets/engine
+          curl -L --fail -o /tmp/stockfish.zip \
+            https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64.zip
+          unzip -q /tmp/stockfish.zip -d /tmp/stockfish
+          BIN=$(find /tmp/stockfish -type f -name stockfish | head -n 1)
+          test -n "$BIN"
+          cp "$BIN" app/src/main/assets/engine/stockfish
+          chmod +x app/src/main/assets/engine/stockfish
+        run: |
+          mkdir -p app/src/main/assets/engine
           curl -L --fail -o /tmp/stockfish.tar \
             https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-armv8.tar
           tar -xf /tmp/stockfish.tar -C /tmp
