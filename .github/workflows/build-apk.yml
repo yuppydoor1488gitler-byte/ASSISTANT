@@ -1,0 +1,51 @@
+
+name: Build CHESS ASSISTANT APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -q CHESS_ASSISTANT_project.zip -d /tmp/chess
+          cp -a /tmp/chess/chess_assistant/. .
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Download Stockfish
+        run: |
+          mkdir -p app/src/main/assets/engine
+          curl -L --fail -o /tmp/stockfish.tar \
+            https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-armv8.tar
+          tar -xf /tmp/stockfish.tar -C /tmp
+          BIN=$(find /tmp -type f -name 'stockfish-android-armv8' | head -n 1)
+          test -n "$BIN"
+          cp "$BIN" app/src/main/assets/engine/stockfish
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CHESS-ASSISTANT-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
